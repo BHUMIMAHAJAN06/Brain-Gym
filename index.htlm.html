@@ -1,0 +1,3947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SYNAPSE — Brain Gym</title>
+  <meta name="description" content="Fast daily brain gym: Stroop Surge, Pulse Grid, Speed Flux, and Reflex Chain. Built with HTML, CSS, and JavaScript." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+/* ============================================================
+   SYNAPSE — Brain Gym Stylesheet
+   Modern dark arcade / bento aesthetic with crisp accents
+   ============================================================ */
+
+:root {
+  --bg: #08090e;
+  --bg-soft: #10131c;
+  --card: rgba(18, 22, 34, 0.78);
+  --card-solid: #141826;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text: #f3f5f9;
+  --muted: #939db5;
+  --dim: #5f6982;
+
+  /* Game accents */
+  --lime: #b7ff3c;
+  --cyan: #22d3ee;
+  --violet: #a78bfa;
+  --coral: #ff5d73;
+  --amber: #fbbf24;
+
+  --radius-xl: 24px;
+  --radius-lg: 18px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  --font-sans: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', 'SFMono-Regular', monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+button, input {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.accent-lime {
+  color: var(--lime);
+}
+
+/* ---------- Ambient Background ---------- */
+.bg-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(110px);
+  opacity: 0.28;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.orb-1 {
+  width: 460px;
+  height: 460px;
+  top: -140px;
+  left: -120px;
+  background: radial-gradient(circle, var(--cyan), transparent 70%);
+}
+
+.orb-2 {
+  width: 520px;
+  height: 520px;
+  bottom: -180px;
+  right: -120px;
+  background: radial-gradient(circle, var(--violet), transparent 70%);
+}
+
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 30%, transparent 100%);
+}
+
+/* ---------- App Shell & Topbar ---------- */
+.app-shell {
+  position: relative;
+  z-index: 1;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 20px 20px 44px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px 6px 6px;
+  border-radius: 14px;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.brand:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--lime), var(--cyan));
+  color: #091015;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 24px rgba(183, 255, 60, 0.25);
+}
+
+.brand-mark svg {
+  width: 22px;
+  height: 22px;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  line-height: 1.05;
+}
+
+.brand-text strong {
+  font-size: 1.05rem;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+}
+
+.brand-text small {
+  font-size: 0.72rem;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.pill-btn:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.dot-live {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 10px var(--lime);
+}
+
+.streak-sep {
+  color: var(--dim);
+}
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.15s ease;
+}
+
+.icon-btn:hover {
+  border-color: var(--border-strong);
+  background: rgba(255, 255, 255, 0.08);
+  transform: translateY(-1px);
+}
+
+.icon-btn svg {
+  width: 19px;
+  height: 19px;
+}
+
+.icon-btn.small {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+
+/* ---------- Views ---------- */
+.stage-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.view {
+  display: none;
+  animation: fadeUp 0.28s ease both;
+}
+
+.view.active {
+  display: block;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Buttons ---------- */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 22px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--lime), #90f7a8);
+  color: #08100c;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+  box-shadow: 0 12px 30px rgba(183, 255, 60, 0.22);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 36px rgba(183, 255, 60, 0.32);
+  filter: brightness(1.04);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-primary svg {
+  width: 18px;
+  height: 18px;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border);
+  font-weight: 600;
+  font-size: 0.92rem;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.kbd {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.18);
+  border: 1px solid rgba(0, 0, 0, 0.16);
+}
+
+/* ---------- Hero Card ---------- */
+.hero-card {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 28px;
+  align-items: center;
+  padding: 32px;
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(circle at 90% 10%, rgba(183, 255, 60, 0.12), transparent 45%),
+    radial-gradient(circle at 10% 90%, rgba(34, 211, 238, 0.10), transparent 45%),
+    var(--card);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shadow);
+  margin-bottom: 28px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--lime);
+  text-transform: uppercase;
+}
+
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lime);
+  animation: pulseGlow 1.8s infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(183, 255, 60, 0.65); }
+  50% { box-shadow: 0 0 0 7px rgba(183, 255, 60, 0); }
+}
+
+.hero-copy h1 {
+  margin: 12px 0 10px;
+  font-size: clamp(2rem, 4.2vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.accent-grad {
+  background: linear-gradient(95deg, var(--lime) 0%, var(--cyan) 55%, var(--violet) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-sub {
+  margin: 0 0 22px;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.55;
+  max-width: 52ch;
+}
+
+.hero-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.hero-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.mini-stat {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mini-stat.wide {
+  grid-column: span 2;
+}
+
+.mini-stat-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: var(--dim);
+}
+
+.mini-stat-val {
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.leader-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1.15rem;
+}
+
+/* ---------- Quick Play Grid ---------- */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+.section-hint {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.game-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.game-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.game-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-strong);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+.game-card:hover::before {
+  opacity: 1;
+}
+
+.card-focus::before { background: radial-gradient(circle at top right, rgba(34, 211, 238, 0.16), transparent 60%); }
+.card-memory::before { background: radial-gradient(circle at top right, rgba(167, 139, 250, 0.18), transparent 60%); }
+.card-logic::before { background: radial-gradient(circle at top right, rgba(183, 255, 60, 0.16), transparent 60%); }
+.card-reflex::before { background: radial-gradient(circle at top right, rgba(255, 93, 115, 0.18), transparent 60%); }
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+}
+
+.tag-focus { color: var(--cyan); background: rgba(34, 211, 238, 0.12); border-color: rgba(34, 211, 238, 0.28); }
+.tag-memory { color: var(--violet); background: rgba(167, 139, 250, 0.13); border-color: rgba(167, 139, 250, 0.3); }
+.tag-logic { color: var(--lime); background: rgba(183, 255, 60, 0.12); border-color: rgba(183, 255, 60, 0.28); }
+.tag-reflex { color: var(--coral); background: rgba(255, 93, 115, 0.13); border-color: rgba(255, 93, 115, 0.3); }
+.tag-daily { color: var(--amber); background: rgba(251, 191, 36, 0.12); border-color: rgba(251, 191, 36, 0.3); }
+
+.card-best {
+  font-size: 0.72rem;
+  color: var(--dim);
+}
+
+.card-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  font-size: 1.4rem;
+  margin-bottom: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+}
+
+.card-focus .icon-glyph { color: var(--cyan); }
+.card-memory .icon-glyph { color: var(--violet); }
+.card-logic .icon-glyph { color: var(--lime); }
+.card-reflex .icon-glyph { color: var(--coral); }
+
+.game-card h3 {
+  margin: 0 0 6px;
+  font-size: 1.12rem;
+  letter-spacing: -0.01em;
+}
+
+.game-card p {
+  margin: 0 0 18px;
+  font-size: 0.86rem;
+  line-height: 1.48;
+  color: var(--muted);
+  flex: 1;
+}
+
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.meta-chip {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--dim);
+}
+
+.btn-card {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text);
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.07);
+  transition: background 0.15s ease;
+}
+
+.game-card:hover .btn-card {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* ---------- Footer ---------- */
+.lobby-footer {
+  margin-top: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.8rem;
+  color: var(--dim);
+}
+
+.storage-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+
+.status-dot.online {
+  background: var(--lime);
+  box-shadow: 0 0 8px var(--lime);
+}
+
+.status-dot.fallback {
+  background: var(--cyan);
+}
+
+/* ---------- Intro / Briefing View ---------- */
+.intro-card {
+  max-width: 560px;
+  margin: 40px auto 0;
+  padding: 36px 32px;
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.workout-steps {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+.w-step {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: var(--dim);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+}
+
+.w-step.active {
+  color: #08100c;
+  background: var(--lime);
+  border-color: var(--lime);
+  font-weight: 700;
+}
+
+.w-step.done {
+  color: var(--lime);
+  border-color: rgba(183, 255, 60, 0.4);
+}
+
+.intro-card h2 {
+  margin: 14px 0 8px;
+  font-size: 2.1rem;
+  letter-spacing: -0.03em;
+}
+
+.intro-rule {
+  margin: 0 auto 22px;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.5;
+  max-width: 40ch;
+}
+
+.intro-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.ctrl-pill {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.intro-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* ---------- Active Game HUD ---------- */
+.hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.hud-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hud-game-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.hud-mode {
+  font-weight: 700;
+  font-size: 0.92rem;
+  letter-spacing: 0.06em;
+}
+
+.hud-sub {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.hud-metrics {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hud-pill {
+  min-width: 72px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+}
+
+.hud-k {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  color: var(--dim);
+  margin-bottom: 2px;
+}
+
+.hud-pill strong {
+  font-size: 1.05rem;
+}
+
+.hud-pill.streak-box.hot {
+  border-color: rgba(183, 255, 60, 0.45);
+  box-shadow: 0 0 18px rgba(183, 255, 60, 0.18);
+}
+
+.hud-pill.mult-box strong {
+  color: var(--cyan);
+}
+
+.hud-pill.timer-box.urgent {
+  border-color: rgba(255, 93, 115, 0.65);
+  animation: pulseUrgent 0.6s infinite alternate;
+}
+
+.hud-pill.timer-box.urgent strong {
+  color: var(--coral);
+}
+
+@keyframes pulseUrgent {
+  from { transform: scale(1); }
+  to { transform: scale(1.04); }
+}
+
+.progress-rail {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--lime), var(--cyan));
+  transition: width 0.12s linear;
+}
+
+.arena-wrap {
+  position: relative;
+  min-height: 440px;
+  padding: 28px 24px;
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.arena-wrap.flash-good {
+  box-shadow: 0 0 0 1px rgba(183, 255, 60, 0.5), inset 0 0 50px rgba(183, 255, 60, 0.08), var(--shadow);
+}
+
+.arena-wrap.flash-bad {
+  animation: shake 0.26s ease;
+  box-shadow: 0 0 0 1px rgba(255, 93, 115, 0.6), inset 0 0 50px rgba(255, 93, 115, 0.12), var(--shadow);
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-7px); }
+  75% { transform: translateX(7px); }
+}
+
+.feedback-toast {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-8px);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 5px 12px;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  z-index: 5;
+}
+
+.feedback-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.feedback-toast.good {
+  color: #08100c;
+  background: var(--lime);
+}
+
+.feedback-toast.bad {
+  color: #fff;
+  background: var(--coral);
+}
+
+.feedback-toast.info {
+  color: #081014;
+  background: var(--cyan);
+}
+
+.game-arena {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+/* ---------- Game 1: Stroop Surge ---------- */
+.rule-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  margin-bottom: 28px;
+  border: 1px solid rgba(34, 211, 238, 0.4);
+  background: rgba(34, 211, 238, 0.12);
+  color: var(--cyan);
+  transition: all 0.2s ease;
+}
+
+.rule-banner.mode-word {
+  border-color: rgba(251, 191, 36, 0.55);
+  background: rgba(251, 191, 36, 0.16);
+  color: var(--amber);
+  transform: scale(1.06);
+}
+
+.stroop-word {
+  font-size: clamp(3rem, 8.5vw, 5.2rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  margin: 10px 0 38px;
+  text-transform: uppercase;
+  text-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  transition: transform 0.1s ease;
+}
+
+.stroop-word.pop {
+  animation: popIn 0.16s ease;
+}
+
+@keyframes popIn {
+  from { transform: scale(0.86); opacity: 0.4; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.stroop-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  width: 100%;
+  max-width: 600px;
+}
+
+.stroop-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 18px 10px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 2px solid var(--border);
+  font-weight: 700;
+  font-size: 0.96rem;
+  letter-spacing: 0.06em;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.stroop-btn:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.stroop-btn:active {
+  transform: scale(0.96);
+}
+
+.stroop-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+
+.stroop-key {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--dim);
+}
+
+/* ---------- Game 2: Pulse Grid ---------- */
+.pulse-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.pulse-phase {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(167, 139, 250, 0.14);
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  color: var(--violet);
+}
+
+.pulse-phase.recall {
+  background: rgba(183, 255, 60, 0.14);
+  border-color: rgba(183, 255, 60, 0.4);
+  color: var(--lime);
+}
+
+.pulse-lives {
+  display: flex;
+  gap: 6px;
+}
+
+.life-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--coral);
+  box-shadow: 0 0 10px rgba(255, 93, 115, 0.5);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.life-dot.lost {
+  opacity: 0.2;
+  transform: scale(0.75);
+  box-shadow: none;
+}
+
+.pulse-board {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 340px);
+  aspect-ratio: 1;
+}
+
+.pulse-tile {
+  position: relative;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.pulse-tile.playable:hover {
+  background: rgba(255, 255, 255, 0.11);
+  transform: scale(1.03);
+}
+
+.pulse-tile.lit {
+  background: linear-gradient(135deg, var(--violet), var(--cyan));
+  border-color: #fff;
+  box-shadow: 0 0 24px rgba(167, 139, 250, 0.65);
+  transform: scale(1.04);
+}
+
+.pulse-tile.bonus {
+  background: linear-gradient(135deg, var(--amber), var(--lime));
+  border-color: #fff;
+  box-shadow: 0 0 24px rgba(251, 191, 36, 0.7);
+}
+
+.pulse-tile.decoy {
+  background: rgba(255, 93, 115, 0.85);
+  border-color: #ffd1d7;
+  box-shadow: 0 0 24px rgba(255, 93, 115, 0.6);
+}
+
+.pulse-tile.decoy::after {
+  content: '✕';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.pulse-tile.hit {
+  background: linear-gradient(135deg, var(--lime), #63f5b2);
+  border-color: var(--lime);
+  box-shadow: 0 0 18px rgba(183, 255, 60, 0.45);
+}
+
+.pulse-tile.hit-bonus {
+  background: linear-gradient(135deg, var(--amber), var(--lime));
+  border-color: #fff;
+}
+
+.pulse-tile.miss {
+  background: rgba(255, 93, 115, 0.75);
+  border-color: var(--coral);
+}
+
+.pulse-meta {
+  margin-top: 16px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+/* ---------- Game 3: Speed Flux ---------- */
+.flux-prompt {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  color: var(--lime);
+  text-transform: uppercase;
+  margin-bottom: 22px;
+}
+
+.flux-duel {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: stretch;
+  gap: 14px;
+  width: 100%;
+  max-width: 650px;
+}
+
+.flux-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 156px;
+  padding: 24px 16px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid var(--border);
+  transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.flux-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--lime);
+  background: rgba(183, 255, 60, 0.07);
+}
+
+.flux-card:active {
+  transform: scale(0.97);
+}
+
+.flux-expr {
+  font-family: var(--font-mono);
+  font-size: clamp(1.45rem, 3.8vw, 2.2rem);
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.flux-eq-btn {
+  width: 78px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 2px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: var(--muted);
+  transition: transform 0.12s ease, border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+}
+
+.flux-eq-btn:hover {
+  color: var(--cyan);
+  border-color: var(--cyan);
+  background: rgba(34, 211, 238, 0.09);
+  transform: translateY(-2px);
+}
+
+.flux-key {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--dim);
+}
+
+/* ---------- Game 4: Reflex Chain ---------- */
+.reflex-rule-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: rgba(255, 93, 115, 0.12);
+  border: 1px solid rgba(255, 93, 115, 0.35);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.94rem;
+  letter-spacing: 0.04em;
+  margin-bottom: 24px;
+}
+
+.reflex-pad {
+  width: min(100%, 340px);
+  height: 220px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 2px dashed rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease, transform 0.1s ease;
+}
+
+.reflex-pad.active-stim {
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.07);
+  animation: popIn 0.12s ease;
+}
+
+.reflex-pad:active {
+  transform: scale(0.97);
+}
+
+.reflex-wait {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.14em;
+  color: var(--dim);
+}
+
+.reflex-stim {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.reflex-shape {
+  font-size: 4.5rem;
+  line-height: 1;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.45));
+}
+
+.reflex-label {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.reflex-stats-row {
+  margin-top: 20px;
+  display: flex;
+  gap: 20px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* ---------- Results View ---------- */
+.results-card {
+  max-width: 700px;
+  margin: 18px auto 0;
+  padding: 32px;
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shadow);
+}
+
+.results-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.results-head h2 {
+  margin: 10px 0 4px;
+  font-size: 2.1rem;
+  letter-spacing: -0.03em;
+}
+
+.results-sub {
+  margin: 0;
+  color: var(--muted);
+}
+
+.final-score-box {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.final-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: var(--dim);
+}
+
+.final-score-box strong {
+  font-size: 2.8rem;
+  line-height: 1;
+  background: linear-gradient(135deg, var(--lime), var(--cyan));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.rank-chip {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(183, 255, 60, 0.14);
+  color: var(--lime);
+  border: 1px solid rgba(183, 255, 60, 0.35);
+}
+
+.results-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.r-metric {
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.r-metric span {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  color: var(--dim);
+}
+
+.r-metric strong {
+  font-size: 1.2rem;
+}
+
+.breakdown-panel {
+  margin-bottom: 22px;
+  padding: 18px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--border);
+}
+
+.breakdown-panel h3 {
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.bar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 78px 1fr 56px;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.84rem;
+}
+
+.bar-label {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.bar-track {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.5s ease;
+}
+
+.bar-val {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+.save-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.save-input-group {
+  flex: 1;
+  min-width: 190px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.save-input-group label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+input[type="text"] {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: rgba(8, 10, 16, 0.85);
+  border: 1px solid var(--border-strong);
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+input[type="text"]:focus {
+  border-color: var(--lime);
+}
+
+.save-feedback {
+  margin: 0 0 18px;
+  font-size: 0.85rem;
+  color: var(--lime);
+  font-family: var(--font-mono);
+}
+
+.results-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+/* ---------- Modals ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 5, 10, 0.72);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  z-index: 40;
+}
+
+.modal-card {
+  width: min(100%, 580px);
+  max-height: 86vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 26px;
+  border-radius: var(--radius-xl);
+  background: var(--card-solid);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow);
+  animation: fadeUp 0.2s ease both;
+}
+
+.small-modal {
+  width: min(100%, 400px);
+}
+
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.modal-head h2 {
+  margin: 4px 0 0;
+  font-size: 1.55rem;
+  letter-spacing: -0.02em;
+}
+
+.tab-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.tab-btn {
+  padding: 7px 13px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  transition: all 0.15s ease;
+}
+
+.tab-btn.active {
+  color: #08100c;
+  background: var(--lime);
+  border-color: var(--lime);
+}
+
+.lb-table-wrap {
+  overflow-y: auto;
+  max-height: 360px;
+}
+
+.lb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.lb-table th {
+  text-align: left;
+  padding: 10px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: var(--dim);
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+}
+
+.lb-table td {
+  padding: 11px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.lb-table tr.is-you td {
+  background: rgba(183, 255, 60, 0.08);
+  color: var(--lime);
+}
+
+.lb-rank-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.lb-rank-1 { background: var(--amber); color: #120d02; }
+.lb-rank-2 { background: #cbd5e1; color: #0f172a; }
+.lb-rank-3 { background: #fb923c; color: #170a02; }
+
+.profile-form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.profile-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  font-size: 0.84rem;
+}
+
+.p-stat {
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+}
+
+.p-stat span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--dim);
+  margin-bottom: 4px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+  .games-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .hero-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    padding: 14px 14px 32px;
+  }
+  .hero-card {
+    padding: 22px;
+  }
+  .games-grid {
+    grid-template-columns: 1fr;
+  }
+  .stroop-buttons {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .results-metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .flux-duel {
+    grid-template-columns: 1fr;
+  }
+  .flux-eq-btn {
+    width: 100%;
+    flex-direction: row;
+    padding: 12px;
+    font-size: 1.25rem;
+  }
+  .final-score-box {
+    text-align: left;
+    align-items: flex-start;
+  }
+  .streak-pill .streak-sep,
+  .streak-pill #streakLabel {
+    display: none;
+  }
+}
+
+</style>
+</head>
+<body data-boot='{"backend":"static","apiUrl":""}'>
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <button type="button" class="brand" id="btnHome" aria-label="Go to Synapse home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2 3 14h8l-1 8 10-12h-8l1-8z" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>SYNAPSE</strong>
+          <small>brain gym</small>
+        </span>
+      </button>
+
+      <div class="topbar-actions">
+        <button type="button" class="pill-btn streak-pill" id="btnProfilePill" title="Your daily streak & tag">
+          <span class="dot-live"></span>
+          <span id="playerLabel">anon</span>
+          <span class="streak-sep">•</span>
+          <span id="streakLabel">0d streak</span>
+        </button>
+        <button type="button" class="icon-btn" id="btnLeaderboard" title="Leaderboard" aria-label="Open Leaderboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+            <path d="M4 22h16" />
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="btnSound" title="Toggle Sound" aria-label="Toggle Sound" aria-pressed="true">
+          <svg id="iconSoundOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <svg id="iconSoundOff" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <line x1="23" y1="9" x2="17" y2="15" />
+            <line x1="17" y1="9" x2="23" y2="15" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Views -->
+    <main class="stage-container">
+
+      <!-- VIEW 1: LOBBY -->
+      <section class="view active" id="viewLobby">
+        <div class="hero-card">
+          <div class="hero-copy">
+            <span class="eyebrow">
+              <span class="pulse-dot"></span>
+              DAILY DROP • <span id="dailyDateLabel">Today</span>
+            </span>
+            <h1>Train your brain in <span class="accent-grad">2 minutes</span>.</h1>
+            <p class="hero-sub">
+              Four snappy mini-games for focus, spatial memory, quick logic, and reflexes. Zero fluff, escalating combos, saved high scores.
+            </p>
+            <div class="hero-cta-row">
+              <button type="button" class="btn-primary" id="btnStartDaily">
+                <span>Start Daily Workout</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
+                </svg>
+              </button>
+              <div class="hero-meta">
+                <span>4 rounds</span>
+                <span>•</span>
+                <span>~2 min</span>
+                <span>•</span>
+                <span id="dailyBestBadge">Best: —</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-stats-grid">
+            <div class="mini-stat">
+              <span class="mini-stat-label">SEED</span>
+              <strong class="mini-stat-val mono" id="dailySeedLabel">#—</strong>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-label">RUNS</span>
+              <strong class="mini-stat-val mono" id="totalRunsLabel">—</strong>
+            </div>
+            <div class="mini-stat wide">
+              <span class="mini-stat-label">TODAY'S #1</span>
+              <div class="leader-preview">
+                <strong id="topPlayerName">—</strong>
+                <span class="mono accent-lime" id="topPlayerScore">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h2>Quick Play</h2>
+          <span class="section-hint">Pick a drill or jump into the full circuit</span>
+        </div>
+
+        <div class="games-grid">
+          <article class="game-card card-focus" data-mode="stroop">
+            <div class="card-top">
+              <span class="tag tag-focus">FOCUS</span>
+              <span class="card-best mono" id="best-stroop">BEST —</span>
+            </div>
+            <div class="card-icon">
+              <span class="icon-glyph">◎</span>
+            </div>
+            <h3>Stroop Surge</h3>
+            <p>Tap the ink color, not the word. At 5-streak the rule starts flipping mid-flow.</p>
+            <div class="card-footer">
+              <span class="meta-chip">40s • Keys 1–4</span>
+              <button type="button" class="btn-card" data-launch="stroop">Play →</button>
+            </div>
+          </article>
+
+          <article class="game-card card-memory" data-mode="pulse">
+            <div class="card-top">
+              <span class="tag tag-memory">MEMORY</span>
+              <span class="card-best mono" id="best-pulse">BEST —</span>
+            </div>
+            <div class="card-icon">
+              <span class="icon-glyph">▦</span>
+            </div>
+            <h3>Pulse Grid</h3>
+            <p>Memorize flashing light patterns from 3×3 to 5×5 while dodging coral decoy tiles.</p>
+            <div class="card-footer">
+              <span class="meta-chip">3 lives • Levels</span>
+              <button type="button" class="btn-card" data-launch="pulse">Play →</button>
+            </div>
+          </article>
+
+          <article class="game-card card-logic" data-mode="flux">
+            <div class="card-top">
+              <span class="tag tag-logic">LOGIC</span>
+              <span class="card-best mono" id="best-flux">BEST —</span>
+            </div>
+            <div class="card-icon">
+              <span class="icon-glyph">⇄</span>
+            </div>
+            <h3>Speed Flux</h3>
+            <p>Pick which side hits higher — quick arithmetic, squares, percentages, and ties.</p>
+            <div class="card-footer">
+              <span class="meta-chip">45s • ← ↓ →</span>
+              <button type="button" class="btn-card" data-launch="flux">Play →</button>
+            </div>
+          </article>
+
+          <article class="game-card card-reflex" data-mode="reflex">
+            <div class="card-top">
+              <span class="tag tag-reflex">REFLEX</span>
+              <span class="card-best mono" id="best-reflex">BEST —</span>
+            </div>
+            <div class="card-icon">
+              <span class="icon-glyph">⚡</span>
+            </div>
+            <h3>Reflex Chain</h3>
+            <p>Hit Space on matching rules and freeze on fake-outs. Chases pure ms speed.</p>
+            <div class="card-footer">
+              <span class="meta-chip">18 trials • Space</span>
+              <button type="button" class="btn-card" data-launch="reflex">Play →</button>
+            </div>
+          </article>
+        </div>
+
+        <footer class="lobby-footer">
+          <div class="storage-indicator">
+            <span class="status-dot fallback" id="backendDot"></span>
+            <span id="backendStatusText">Static mode (scores saved in browser)</span>
+          </div>
+          <div class="kb-hint">Tip: Use keyboard shortcuts inside games for faster reaction times</div>
+        </footer>
+      </section>
+
+      <!-- VIEW 2: BRIEFING / COUNTDOWN -->
+      <section class="view" id="viewIntro">
+        <div class="intro-card">
+          <div class="workout-steps hidden" id="workoutSteps">
+            <span class="w-step" data-step="0">1. Focus</span>
+            <span class="w-step" data-step="1">2. Memory</span>
+            <span class="w-step" data-step="2">3. Logic</span>
+            <span class="w-step" data-step="3">4. Reflex</span>
+          </div>
+          <span class="tag" id="introTag">FOCUS</span>
+          <h2 id="introTitle">Stroop Surge</h2>
+          <p class="intro-rule" id="introRule">Tap the ink color, not the word.</p>
+          <div class="intro-controls" id="introControls"></div>
+          <div class="intro-actions">
+            <button type="button" class="btn-secondary" id="btnCancelIntro">Back</button>
+            <button type="button" class="btn-primary" id="btnGoRound">
+              <span>Ready? Go!</span>
+              <span class="kbd">Space</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: ACTIVE GAME -->
+      <section class="view" id="viewGame">
+        <div class="hud">
+          <div class="hud-left">
+            <button type="button" class="icon-btn small" id="btnQuitGame" title="Exit (Esc)" aria-label="Exit game">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 6 6 18" /><path d="m6 6 12 12" />
+              </svg>
+            </button>
+            <div class="hud-game-meta">
+              <span class="hud-mode" id="hudModeLabel">STROOP SURGE</span>
+              <span class="hud-sub" id="hudSubLabel">Round 1/4</span>
+            </div>
+          </div>
+
+          <div class="hud-metrics">
+            <div class="hud-pill">
+              <span class="hud-k">SCORE</span>
+              <strong class="mono" id="hudScore">0</strong>
+            </div>
+            <div class="hud-pill streak-box" id="hudStreakBox">
+              <span class="hud-k">STREAK</span>
+              <strong class="mono" id="hudStreak">0</strong>
+            </div>
+            <div class="hud-pill mult-box">
+              <span class="hud-k">MULT</span>
+              <strong class="mono" id="hudMult">×1</strong>
+            </div>
+            <div class="hud-pill timer-box">
+              <span class="hud-k" id="hudTimerLabel">TIME</span>
+              <strong class="mono" id="hudTimer">40</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-rail">
+          <div class="progress-fill" id="hudProgress"></div>
+        </div>
+
+        <div class="arena-wrap" id="arenaWrap">
+          <div class="feedback-toast" id="feedbackToast" aria-live="polite"></div>
+          <div class="game-arena" id="gameArena"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: RESULTS -->
+      <section class="view" id="viewResults">
+        <div class="results-card">
+          <div class="results-head">
+            <div>
+              <span class="tag" id="resultsTag">DAILY WORKOUT</span>
+              <h2 id="resultsRankTitle">Flow State</h2>
+              <p class="results-sub" id="resultsRankDesc">Sharp focus and clean transitions.</p>
+            </div>
+            <div class="final-score-box">
+              <span class="final-label">BRAIN SCORE</span>
+              <strong class="mono" id="resultsScore">0</strong>
+              <span class="rank-chip hidden" id="resultsRankChip">#1 TODAY</span>
+            </div>
+          </div>
+
+          <div class="results-metrics">
+            <div class="r-metric">
+              <span>ACCURACY</span>
+              <strong class="mono" id="resAccuracy">0%</strong>
+            </div>
+            <div class="r-metric">
+              <span>PEAK STREAK</span>
+              <strong class="mono" id="resStreak">0</strong>
+            </div>
+            <div class="r-metric">
+              <span>AVG SPEED</span>
+              <strong class="mono" id="resSpeed">—</strong>
+            </div>
+            <div class="r-metric">
+              <span>PERSONAL BEST</span>
+              <strong class="mono accent-lime" id="resBest">—</strong>
+            </div>
+          </div>
+
+          <!-- Breakdown bars (shown in Daily Workout) -->
+          <div class="breakdown-panel hidden" id="breakdownPanel">
+            <h3>Cognitive Breakdown</h3>
+            <div class="bar-list" id="breakdownBars"></div>
+          </div>
+
+          <!-- Save Score Form -->
+          <form class="save-form" id="saveScoreForm">
+            <div class="save-input-group">
+              <label for="playerNameInput">Save to Leaderboard</label>
+              <input type="text" id="playerNameInput" maxlength="18" placeholder="your gamertag" autocomplete="nickname" />
+            </div>
+            <button type="submit" class="btn-primary" id="btnSubmitScore">Save Score</button>
+          </form>
+          <p class="save-feedback hidden" id="saveFeedback"></p>
+
+          <div class="results-actions">
+            <button type="button" class="btn-secondary" id="btnShareResult">Copy Share Card</button>
+            <button type="button" class="btn-secondary" id="btnOpenBoardFromResults">Leaderboard</button>
+            <button type="button" class="btn-secondary" id="btnBackLobby">Home</button>
+            <button type="button" class="btn-primary" id="btnPlayAgain">Play Again</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- LEADERBOARD MODAL -->
+  <div class="modal-backdrop hidden" id="leaderboardModal" role="dialog" aria-modal="true" aria-labelledby="lbModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow">RANKINGS</span>
+          <h2 id="lbModalTitle">Leaderboard</h2>
+        </div>
+        <button type="button" class="icon-btn" id="btnCloseLeaderboard" aria-label="Close Leaderboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" /><path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="tab-row" id="lbTabs">
+        <button type="button" class="tab-btn active" data-lb-mode="daily">Daily</button>
+        <button type="button" class="tab-btn" data-lb-mode="stroop">Focus</button>
+        <button type="button" class="tab-btn" data-lb-mode="pulse">Memory</button>
+        <button type="button" class="tab-btn" data-lb-mode="flux">Logic</button>
+        <button type="button" class="tab-btn" data-lb-mode="reflex">Reflex</button>
+      </div>
+
+      <div class="lb-table-wrap">
+        <table class="lb-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Player</th>
+              <th>Score</th>
+              <th>Acc</th>
+              <th>Speed</th>
+            </tr>
+          </thead>
+          <tbody id="lbTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE / TAG MODAL -->
+  <div class="modal-backdrop hidden" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal-card small-modal">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow">PLAYER TAG</span>
+          <h2 id="profileModalTitle">Set Gamertag</h2>
+        </div>
+        <button type="button" class="icon-btn" id="btnCloseProfile" aria-label="Close Profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" /><path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="profileForm" class="profile-form">
+        <input type="text" id="profileNameInput" maxlength="18" placeholder="e.g. kai.exe" autocomplete="nickname" />
+        <button type="submit" class="btn-primary">Save Tag</button>
+      </form>
+      <div class="profile-stats" id="profileStatsBox"></div>
+    </div>
+  </div>
+
+  <script>
+/**
+ * SYNAPSE — Procedural Web Audio SFX Engine
+ * Zero external audio assets needed; respects mute toggle.
+ */
+(function () {
+  const STORAGE_KEY = 'synapse_sound_enabled';
+  let ctx = null;
+  let enabled = true;
+  try {
+    enabled = window.localStorage.getItem(STORAGE_KEY) !== '0';
+  } catch {
+    enabled = true;
+  }
+
+  function ensureContext() {
+    if (!enabled) return null;
+    try {
+      if (!ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        ctx = new AudioCtx();
+      }
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    } catch {
+      return null;
+    }
+  }
+
+  function tone({ freq = 440, endFreq = null, duration = 0.09, type = 'triangle', volume = 0.09, delay = 0 }) {
+    const audio = ensureContext();
+    if (!audio) return;
+    const now = audio.currentTime + delay;
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq !== null) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+    }
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(volume, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(audio.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  window.SynapseAudio = {
+    isEnabled() {
+      return enabled;
+    },
+    toggle() {
+      enabled = !enabled;
+      try { window.localStorage.setItem(STORAGE_KEY, enabled ? '1' : '0'); } catch {}
+      if (enabled) {
+        this.click();
+      }
+      return enabled;
+    },
+    click() {
+      tone({ freq: 520, endFreq: 680, duration: 0.055, type: 'sine', volume: 0.06 });
+    },
+    correct(streak = 1) {
+      const semitones = Math.min(streak - 1, 10);
+      const base = 440 * Math.pow(2, semitones / 12);
+      tone({ freq: base, endFreq: base * 1.12, duration: 0.09, type: 'triangle', volume: 0.09 });
+      if (streak > 0 && streak % 5 === 0) {
+        tone({ freq: base * 1.5, endFreq: base * 2, duration: 0.14, type: 'sine', volume: 0.07, delay: 0.06 });
+      }
+    },
+    wrong() {
+      tone({ freq: 195, endFreq: 120, duration: 0.18, type: 'sawtooth', volume: 0.075 });
+    },
+    flip() {
+      tone({ freq: 360, endFreq: 720, duration: 0.13, type: 'sine', volume: 0.08 });
+      tone({ freq: 720, endFreq: 540, duration: 0.11, type: 'triangle', volume: 0.06, delay: 0.08 });
+    },
+    pulse(index = 0) {
+      const notes = [392, 440, 523.25, 587.33, 659.25, 783.99];
+      const f = notes[index % notes.length];
+      tone({ freq: f, duration: 0.11, type: 'sine', volume: 0.075 });
+    },
+    levelUp() {
+      tone({ freq: 523.25, duration: 0.1, type: 'triangle', volume: 0.08, delay: 0 });
+      tone({ freq: 659.25, duration: 0.1, type: 'triangle', volume: 0.08, delay: 0.07 });
+      tone({ freq: 783.99, duration: 0.16, type: 'sine', volume: 0.09, delay: 0.14 });
+    },
+    finish() {
+      tone({ freq: 440, duration: 0.14, type: 'triangle', volume: 0.08, delay: 0 });
+      tone({ freq: 554.37, duration: 0.14, type: 'triangle', volume: 0.08, delay: 0.08 });
+      tone({ freq: 659.25, duration: 0.2, type: 'triangle', volume: 0.085, delay: 0.16 });
+      tone({ freq: 880, duration: 0.28, type: 'sine', volume: 0.085, delay: 0.24 });
+    },
+  };
+})();
+
+</script>
+<script>
+/**
+ * SYNAPSE — Four Mini-Games Engine
+ *   1. Stroop Surge (focus)
+ *   2. Pulse Grid   (memory)
+ *   3. Speed Flux   (logic)
+ *   4. Reflex Chain (reflex)
+ *
+ * Each game returns a controller with a `destroy()` method so switching
+ * rounds or exiting via Esc always cleans up timers and key listeners.
+ */
+(function () {
+  const Audio = window.SynapseAudio;
+
+  function makeRng(seed) {
+    let s = (seed >>> 0) || Math.floor(Math.random() * 0x7fffffff);
+    return function rand() {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+
+  function pick(arr, rand) {
+    return arr[Math.floor(rand() * arr.length)];
+  }
+
+  function shuffle(arr, rand) {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  }
+
+  function multForStreak(streak) {
+    if (streak >= 12) return 4;
+    if (streak >= 8) return 3;
+    if (streak >= 4) return 2;
+    return 1;
+  }
+
+  const GAME_META = {
+    stroop: {
+      id: 'stroop',
+      statKey: 'focus',
+      name: 'Stroop Surge',
+      tag: 'FOCUS',
+      tagClass: 'tag-focus',
+      color: '#22d3ee',
+      rule: 'Tap the INK COLOR of the word — not what it says. Hit a 5-streak and the rule starts flipping to MATCH WORD mid-flow!',
+      controls: ['Keys 1 2 3 4', 'Click / Tap Color Buttons'],
+      soloDuration: 40,
+      dailyDuration: 28,
+    },
+    pulse: {
+      id: 'pulse',
+      statKey: 'memory',
+      name: 'Pulse Grid',
+      tag: 'MEMORY',
+      tagClass: 'tag-memory',
+      color: '#a78bfa',
+      rule: 'Watch the grid flash, then tap the glowing tiles back in any order. Dodge red ✕ decoys and grab golden bonus tiles!',
+      controls: ['Click / Tap Tiles', '3 Lives (Daily: 2 Lives)'],
+      soloLives: 3,
+      dailyLives: 2,
+    },
+    flux: {
+      id: 'flux',
+      statKey: 'logic',
+      name: 'Speed Flux',
+      tag: 'LOGIC',
+      tagClass: 'tag-logic',
+      color: '#b7ff3c',
+      rule: 'Compare both expressions fast and pick the HIGHER value — or hit = when they tie.',
+      controls: ['← Left Card', '↓ Equal (=)', '→ Right Card'],
+      soloDuration: 45,
+      dailyDuration: 30,
+    },
+    reflex: {
+      id: 'reflex',
+      statKey: 'reflex',
+      name: 'Reflex Chain',
+      tag: 'REFLEX',
+      tagClass: 'tag-reflex',
+      color: '#ff5d73',
+      rule: 'Press Space or tap ONLY when the card matches the active rule. Freeze on fake-outs for a Clean Dodge bonus!',
+      controls: ['Space / Enter', 'Click / Tap Pad'],
+      soloTrials: 18,
+      dailyTrials: 14,
+    },
+  };
+
+  /* ------------------------------------------------------------
+   * 1. STROOP SURGE (Focus / Cognitive Inhibition)
+   * ------------------------------------------------------------ */
+  function startStroop(ctx) {
+    const { arena, isDaily, seed, hud, toast, flash, onComplete } = ctx;
+    const rand = makeRng(seed + 101);
+    const duration = isDaily ? GAME_META.stroop.dailyDuration : GAME_META.stroop.soloDuration;
+
+    const COLORS = [
+      { id: 'cyan', label: 'CYAN', hex: '#22d3ee', key: '1' },
+      { id: 'lime', label: 'LIME', hex: '#b7ff3c', key: '2' },
+      { id: 'coral', label: 'CORAL', hex: '#ff5d73', key: '3' },
+      { id: 'amber', label: 'AMBER', hex: '#fbbf24', key: '4' },
+    ];
+
+    let score = 0;
+    let streak = 0;
+    let maxStreak = 0;
+    let hits = 0;
+    let attempts = 0;
+    let reactionSum = 0;
+    let ruleMode = 'ink'; // 'ink' | 'word'
+    let current = null;
+    let trialStart = performance.now();
+    let ended = false;
+    let remaining = duration;
+
+    arena.innerHTML = `
+      <div class="rule-banner" id="stroopRuleBanner">MATCH THE INK</div>
+      <div class="stroop-word" id="stroopWord">CYAN</div>
+      <div class="stroop-buttons">
+        ${COLORS.map((c) => `
+          <button type="button" class="stroop-btn" data-color="${c.id}" style="border-color: ${c.hex}55">
+            <span class="stroop-swatch" style="background:${c.hex}; box-shadow: 0 0 14px ${c.hex}66"></span>
+            <span>${c.label}</span>
+            <span class="stroop-key">[${c.key}]</span>
+          </button>
+        `).join('')}
+      </div>
+    `;
+
+    const ruleEl = arena.querySelector('#stroopRuleBanner');
+    const wordEl = arena.querySelector('#stroopWord');
+
+    function nextTrial() {
+      const prevMode = ruleMode;
+      if (streak >= 5 && rand() < 0.38) {
+        ruleMode = rand() < 0.52 ? 'word' : 'ink';
+      } else if (streak < 3) {
+        ruleMode = 'ink';
+      }
+
+      if (ruleMode !== prevMode) {
+        Audio.flip();
+        toast(ruleMode === 'word' ? 'FLIP! MATCH WORD' : 'FLIP! MATCH INK', 'info');
+      }
+
+      const wordColor = pick(COLORS, rand);
+      let inkColor = pick(COLORS, rand);
+      // Mostly incongruent to keep it spicy!
+      if (rand() < 0.85) {
+        while (inkColor.id === wordColor.id) {
+          inkColor = pick(COLORS, rand);
+        }
+      }
+
+      current = { wordColor, inkColor, answer: ruleMode === 'ink' ? inkColor.id : wordColor.id };
+      ruleEl.textContent = ruleMode === 'ink' ? 'MATCH THE INK' : 'MATCH THE WORD';
+      ruleEl.classList.toggle('mode-word', ruleMode === 'word');
+
+      wordEl.textContent = wordColor.label;
+      wordEl.style.color = inkColor.hex;
+      wordEl.classList.remove('pop');
+      void wordEl.offsetWidth;
+      wordEl.classList.add('pop');
+      trialStart = performance.now();
+    }
+
+    function submit(colorId) {
+      if (ended || !current) return;
+      const rt = performance.now() - trialStart;
+      attempts++;
+
+      if (colorId === current.answer) {
+        hits++;
+        streak++;
+        maxStreak = Math.max(maxStreak, streak);
+        reactionSum += rt;
+        const mult = multForStreak(streak);
+        const speedBonus = rt < 650 ? 45 : rt < 950 ? 25 : 10;
+        const pts = (90 + speedBonus) * mult;
+        score += pts;
+        Audio.correct(streak);
+        flash('good');
+        toast(`+${pts}${rt < 650 ? ' SNAP' : ''}`, 'good');
+      } else {
+        streak = 0;
+        score = Math.max(0, score - 40);
+        Audio.wrong();
+        flash('bad');
+        toast('MISS -40', 'bad');
+      }
+
+      hud({
+        score,
+        streak,
+        mult: multForStreak(streak),
+        timer: Math.ceil(remaining),
+        timerLabel: 'TIME',
+        progress: (remaining / duration) * 100,
+        urgent: remaining <= 7,
+      });
+      nextTrial();
+    }
+
+    const onClick = (e) => {
+      const btn = e.target.closest('.stroop-btn');
+      if (btn) submit(btn.dataset.color);
+    };
+    const onKey = (e) => {
+      const keyMap = { '1': 'cyan', '2': 'lime', '3': 'coral', '4': 'amber' };
+      if (keyMap[e.key]) {
+        e.preventDefault();
+        submit(keyMap[e.key]);
+      }
+    };
+
+    arena.addEventListener('click', onClick);
+    window.addEventListener('keydown', onKey);
+
+    const startTime = performance.now();
+    const tick = setInterval(() => {
+      const elapsed = (performance.now() - startTime) / 1000;
+      remaining = Math.max(0, duration - elapsed);
+      hud({
+        score,
+        streak,
+        mult: multForStreak(streak),
+        timer: Math.ceil(remaining),
+        timerLabel: 'TIME',
+        progress: (remaining / duration) * 100,
+        urgent: remaining <= 7,
+      });
+      if (remaining <= 0) finish();
+    }, 80);
+
+    function finish() {
+      if (ended) return;
+      ended = true;
+      cleanup();
+      onComplete({
+        mode: 'stroop',
+        statKey: 'focus',
+        score,
+        accuracy: attempts ? Math.round((hits / attempts) * 100) : 0,
+        avgReactionMs: hits ? Math.round(reactionSum / hits) : null,
+        maxStreak,
+      });
+    }
+
+    function cleanup() {
+      clearInterval(tick);
+      arena.removeEventListener('click', onClick);
+      window.removeEventListener('keydown', onKey);
+    }
+
+    hud({ score: 0, streak: 0, mult: 1, timer: duration, timerLabel: 'TIME', progress: 100, urgent: false });
+    nextTrial();
+
+    return { destroy: () => { ended = true; cleanup(); } };
+  }
+
+  /* ------------------------------------------------------------
+   * 2. PULSE GRID (Spatial Memory + Decoy Dodge)
+   * ------------------------------------------------------------ */
+  function startPulse(ctx) {
+    const { arena, isDaily, seed, hud, toast, flash, onComplete } = ctx;
+    const rand = makeRng(seed + 202);
+    let lives = isDaily ? GAME_META.pulse.dailyLives : GAME_META.pulse.soloLives;
+    const maxLevels = isDaily ? 6 : 12;
+
+    let level = 1;
+    let score = 0;
+    let streak = 0;
+    let maxStreak = 0;
+    let totalCorrectTiles = 0;
+    let totalTileClicks = 0;
+    let phase = 'memorize'; // 'memorize' | 'recall' | 'transition'
+    let targetSet = new Set();
+    let decoySet = new Set();
+    let bonusIndex = -1;
+    let foundSet = new Set();
+    let timers = [];
+    let ended = false;
+
+    function addTimer(fn, ms) {
+      const id = setTimeout(() => {
+        if (!ended) fn();
+      }, ms);
+      timers.push(id);
+    }
+
+    function clearTimers() {
+      timers.forEach(clearTimeout);
+      timers = [];
+    }
+
+    function updateHud() {
+      hud({
+        score,
+        streak,
+        mult: multForStreak(streak),
+        timer: `LVL ${level}`,
+        timerLabel: 'STAGE',
+        progress: Math.min(100, ((level - 1) / maxLevels) * 100 + 10),
+        urgent: lives === 1,
+      });
+    }
+
+    function renderLives() {
+      const maxL = isDaily ? GAME_META.pulse.dailyLives : GAME_META.pulse.soloLives;
+      return Array.from({ length: maxL }, (_, i) =>
+        `<span class="life-dot ${i >= lives ? 'lost' : ''}"></span>`
+      ).join('');
+    }
+
+    function startLevel() {
+      if (ended) return;
+      if (level > maxLevels) {
+        finish();
+        return;
+      }
+
+      phase = 'memorize';
+      const gridSize = level <= 2 ? 3 : level <= 5 ? 4 : 5;
+      const totalCells = gridSize * gridSize;
+      const targetCount = Math.min(totalCells - 3, 2 + level);
+      const decoyCount = level >= 3 ? Math.min(2, Math.floor((level - 1) / 2)) : 0;
+      const hasBonus = level >= 4;
+
+      const indices = shuffle(Array.from({ length: totalCells }, (_, i) => i), rand);
+      const targets = indices.slice(0, targetCount);
+      const decoys = indices.slice(targetCount, targetCount + decoyCount);
+      targetSet = new Set(targets);
+      decoySet = new Set(decoys);
+      bonusIndex = hasBonus ? targets[targets.length - 1] : -1;
+      foundSet = new Set();
+
+      arena.innerHTML = `
+        <div class="pulse-header">
+          <span class="pulse-phase" id="pulsePhase">MEMORIZE</span>
+          <div class="pulse-lives" id="pulseLives">${renderLives()}</div>
+        </div>
+        <div class="pulse-board" id="pulseBoard" style="grid-template-columns: repeat(${gridSize}, 1fr)">
+          ${Array.from({ length: totalCells }, (_, i) =>
+            `<button type="button" class="pulse-tile" data-idx="${i}" aria-label="Grid tile ${i + 1}"></button>`
+          ).join('')}
+        </div>
+        <div class="pulse-meta" id="pulseMeta">Find ${targetCount} tile${targetCount > 1 ? 's' : ''}${decoyCount ? ` • Avoid ${decoyCount} ✕` : ''}</div>
+      `;
+
+      const phaseEl = arena.querySelector('#pulsePhase');
+      const boardEl = arena.querySelector('#pulseBoard');
+      const tiles = Array.from(boardEl.querySelectorAll('.pulse-tile'));
+
+      // Sequential ripple reveal for targets
+      const stepDelay = Math.max(130, 230 - level * 12);
+      targets.forEach((idx, order) => {
+        addTimer(() => {
+          tiles[idx].classList.add(idx === bonusIndex ? 'bonus' : 'lit');
+          Audio.pulse(order);
+        }, 280 + order * stepDelay);
+      });
+
+      const decoyStart = 280 + targets.length * stepDelay + 120;
+      decoys.forEach((idx) => {
+        addTimer(() => {
+          tiles[idx].classList.add('decoy');
+        }, decoyStart);
+      });
+
+      const recallAt = decoyStart + (decoys.length ? 650 : 520) + Math.min(350, level * 30);
+      addTimer(() => {
+        tiles.forEach((t) => {
+          t.classList.remove('lit', 'decoy', 'bonus');
+          t.classList.add('playable');
+        });
+        phase = 'recall';
+        phaseEl.textContent = 'YOUR TURN';
+        phaseEl.classList.add('recall');
+      }, recallAt);
+
+      boardEl.addEventListener('click', (e) => {
+        const tile = e.target.closest('.pulse-tile');
+        if (!tile || phase !== 'recall') return;
+        const idx = Number(tile.dataset.idx);
+        if (foundSet.has(idx) || tile.classList.contains('miss')) return;
+
+        totalTileClicks++;
+
+        if (targetSet.has(idx)) {
+          totalCorrectTiles++;
+          foundSet.add(idx);
+          const isBonus = idx === bonusIndex;
+          tile.classList.add(isBonus ? 'hit-bonus' : 'hit');
+          tile.classList.remove('playable');
+          Audio.pulse(foundSet.size);
+
+          if (isBonus) {
+            score += 120;
+            toast('GOLD TILE +120', 'info');
+          }
+
+          if (foundSet.size === targetSet.size) {
+            phase = 'transition';
+            streak++;
+            maxStreak = Math.max(maxStreak, streak);
+            const bonusPts = (180 + level * 70) * multForStreak(streak);
+            score += bonusPts;
+            Audio.levelUp();
+            flash('good');
+            toast(`LEVEL ${level} CLEAR +${bonusPts}`, 'good');
+            level++;
+            updateHud();
+            addTimer(startLevel, 780);
+          }
+        } else {
+          // Missed or hit decoy
+          const hitDecoy = decoySet.has(idx);
+          tile.classList.add('miss');
+          lives--;
+          streak = 0;
+          phase = 'transition';
+          Audio.wrong();
+          flash('bad');
+          toast(hitDecoy ? 'HIT DECOY!' : 'WRONG TILE', 'bad');
+
+          // Reveal missed targets briefly
+          targetSet.forEach((tIdx) => {
+            if (!foundSet.has(tIdx)) {
+              tiles[tIdx].classList.add('lit');
+            }
+          });
+          arena.querySelector('#pulseLives').innerHTML = renderLives();
+          updateHud();
+
+          if (lives <= 0) {
+            addTimer(finish, 950);
+          } else {
+            // Replay same level with a fresh pattern
+            addTimer(startLevel, 1050);
+          }
+        }
+      });
+
+      updateHud();
+    }
+
+    function finish() {
+      if (ended) return;
+      ended = true;
+      clearTimers();
+      onComplete({
+        mode: 'pulse',
+        statKey: 'memory',
+        score,
+        accuracy: totalTileClicks ? Math.round((totalCorrectTiles / totalTileClicks) * 100) : 0,
+        avgReactionMs: null,
+        maxStreak,
+      });
+    }
+
+    startLevel();
+
+    return {
+      destroy: () => {
+        ended = true;
+        clearTimers();
+      },
+    };
+  }
+
+  /* ------------------------------------------------------------
+   * 3. SPEED FLUX (Quick Logic / Expression Comparison)
+   * ------------------------------------------------------------ */
+  function startFlux(ctx) {
+    const { arena, isDaily, seed, hud, toast, flash, onComplete } = ctx;
+    const rand = makeRng(seed + 303);
+    const duration = isDaily ? GAME_META.flux.dailyDuration : GAME_META.flux.soloDuration;
+
+    let score = 0;
+    let streak = 0;
+    let maxStreak = 0;
+    let hits = 0;
+    let attempts = 0;
+    let reactionSum = 0;
+    let current = null;
+    let trialStart = performance.now();
+    let ended = false;
+    let remaining = duration;
+
+    function buildExpression(tier) {
+      const r = rand();
+      if (tier === 1) {
+        if (r < 0.35) {
+          const a = 6 + Math.floor(rand() * 19);
+          const b = 5 + Math.floor(rand() * 16);
+          return { text: `${a} + ${b}`, value: a + b };
+        }
+        if (r < 0.7) {
+          const a = 3 + Math.floor(rand() * 7);
+          const b = 3 + Math.floor(rand() * 8);
+          return { text: `${a} × ${b}`, value: a * b };
+        }
+        const a = 24 + Math.floor(rand() * 35);
+        const b = 5 + Math.floor(rand() * 18);
+        return { text: `${a} − ${b}`, value: a - b };
+      }
+
+      if (tier === 2) {
+        if (r < 0.28) {
+          const pct = pick([10, 20, 25, 50], rand);
+          const base = pct === 25 ? (4 + Math.floor(rand() * 16)) * 4 : (4 + Math.floor(rand() * 16)) * 10;
+          return { text: `${pct}% of ${base}`, value: (pct / 100) * base };
+        }
+        if (r < 0.56) {
+          const n = 4 + Math.floor(rand() * 8);
+          const sub = Math.floor(rand() * 9);
+          return sub ? { text: `${n}² − ${sub}`, value: n * n - sub } : { text: `${n}²`, value: n * n };
+        }
+        if (r < 0.8) {
+          const d = pick([2, 3, 4, 5], rand);
+          const q = 5 + Math.floor(rand() * 15);
+          return { text: `${d * q} ÷ ${d}`, value: q };
+        }
+        const a = 4 + Math.floor(rand() * 9);
+        const b = 3 + Math.floor(rand() * 7);
+        const c = 1 + Math.floor(rand() * 10);
+        return { text: `${a} × ${b} + ${c}`, value: a * b + c };
+      }
+
+      // Tier 3 — sharp mental agility
+      if (r < 0.28) {
+        const n = pick([6, 7, 8, 9, 10, 11, 12, 13, 14, 15], rand);
+        const add = 2 + Math.floor(rand() * 18);
+        return { text: `√${n * n} + ${add}`, value: n + add };
+      }
+      if (r < 0.58) {
+        const frac = pick([[1, 2], [1, 4], [3, 4], [2, 3], [1, 3]], rand);
+        const mult = 4 + Math.floor(rand() * 11);
+        const base = frac[1] * mult * 2;
+        return { text: `${frac[0]}/${frac[1]} of ${base}`, value: (frac[0] / frac[1]) * base };
+      }
+      if (r < 0.82) {
+        const p = pick([3, 4, 5], rand);
+        const base = p === 5 ? 2 : p === 4 ? pick([2, 3], rand) : pick([2, 3, 4], rand);
+        const val = Math.pow(base, p);
+        const off = Math.floor(rand() * 8) + 2;
+        return { text: `${base}${p === 3 ? '³' : p === 4 ? '⁴' : '⁵'} + ${off}`, value: val + off };
+      }
+      const pct = pick([15, 25, 30, 40], rand);
+      const base = pct === 25 ? (6 + Math.floor(rand() * 14)) * 4 : (4 + Math.floor(rand() * 10)) * 20;
+      return { text: `${pct}% of ${base}`, value: (pct / 100) * base };
+    }
+
+    function nextPair() {
+      const tier = streak >= 8 ? 3 : streak >= 3 ? 2 : 1;
+      const wantEqual = rand() < 0.17;
+      let left = buildExpression(tier);
+      let right = buildExpression(tier);
+
+      let safety = 0;
+      if (wantEqual) {
+        while ((right.value !== left.value || right.text === left.text) && safety < 25) {
+          right = buildExpression(tier);
+          safety++;
+        }
+        if (right.value !== left.value || right.text === left.text) {
+          const offset = 3 + Math.floor(rand() * 14);
+          const v = left.value;
+          right = rand() < 0.5
+            ? { text: `${v + offset} − ${offset}`, value: v }
+            : { text: `${v - Math.min(v - 1, offset)} + ${Math.min(v - 1, offset)}`, value: v };
+          if (right.text === left.text) {
+            right = { text: `${v + 5} − 5`, value: v };
+          }
+        }
+      } else {
+        // Keep values reasonably close so comparisons feel exciting
+        while ((left.value === right.value || Math.abs(left.value - right.value) > 28) && safety < 25) {
+          right = buildExpression(tier);
+          safety++;
+        }
+        if (left.value === right.value) {
+          right = { text: `${right.text} + 2`, value: right.value + 2 };
+        }
+      }
+
+      const answer = left.value > right.value ? 'left' : right.value > left.value ? 'right' : 'equal';
+      current = { left, right, answer };
+
+      arena.innerHTML = `
+        <div class="flux-prompt">Pick the higher value</div>
+        <div class="flux-duel">
+          <button type="button" class="flux-card" data-pick="left">
+            <span class="flux-expr">${left.text}</span>
+            <span class="flux-key">[← Left]</span>
+          </button>
+          <button type="button" class="flux-eq-btn" data-pick="equal" aria-label="Equal">
+            <span>=</span>
+            <span class="flux-key">[↓]</span>
+          </button>
+          <button type="button" class="flux-card" data-pick="right">
+            <span class="flux-expr">${right.text}</span>
+            <span class="flux-key">[→ Right]</span>
+          </button>
+        </div>
+      `;
+      trialStart = performance.now();
+    }
+
+    function submit(choice) {
+      if (ended || !current) return;
+      const rt = performance.now() - trialStart;
+      attempts++;
+
+      if (choice === current.answer) {
+        hits++;
+        streak++;
+        maxStreak = Math.max(maxStreak, streak);
+        reactionSum += rt;
+        const speedBonus = rt < 1400 ? 60 : rt < 2400 ? 30 : 10;
+        const pts = (110 + speedBonus) * multForStreak(streak);
+        score += pts;
+        Audio.correct(streak);
+        flash('good');
+        toast(`+${pts}${choice === 'equal' ? ' TIE CALL' : ''}`, 'good');
+      } else {
+        streak = 0;
+        score = Math.max(0, score - 50);
+        Audio.wrong();
+        flash('bad');
+        toast(`${current.left.value} vs ${current.right.value}`, 'bad');
+      }
+
+      hud({
+        score,
+        streak,
+        mult: multForStreak(streak),
+        timer: Math.ceil(remaining),
+        timerLabel: 'TIME',
+        progress: (remaining / duration) * 100,
+        urgent: remaining <= 8,
+      });
+      nextPair();
+    }
+
+    const onClick = (e) => {
+      const btn = e.target.closest('[data-pick]');
+      if (btn) submit(btn.dataset.pick);
+    };
+    const onKey = (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); submit('left'); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); submit('right'); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); submit('equal'); }
+    };
+
+    arena.addEventListener('click', onClick);
+    window.addEventListener('keydown', onKey);
+
+    const startTime = performance.now();
+    const tick = setInterval(() => {
+      const elapsed = (performance.now() - startTime) / 1000;
+      remaining = Math.max(0, duration - elapsed);
+      hud({
+        score,
+        streak,
+        mult: multForStreak(streak),
+        timer: Math.ceil(remaining),
+        timerLabel: 'TIME',
+        progress: (remaining / duration) * 100,
+        urgent: remaining <= 8,
+      });
+      if (remaining <= 0) finish();
+    }, 80);
+
+    function finish() {
+      if (ended) return;
+      ended = true;
+      cleanup();
+      onComplete({
+        mode: 'flux',
+        statKey: 'logic',
+        score,
+        accuracy: attempts ? Math.round((hits / attempts) * 100) : 0,
+        avgReactionMs: hits ? Math.round(reactionSum / hits) : null,
+        maxStreak,
+      });
+    }
+
+    function cleanup() {
+      clearInterval(tick);
+      arena.removeEventListener('click', onClick);
+      window.removeEventListener('keydown', onKey);
+    }
+
+    hud({ score: 0, streak: 0, mult: 1, timer: duration, timerLabel: 'TIME', progress: 100, urgent: false });
+    nextPair();
+
+    return { destroy: () => { ended = true; cleanup(); } };
+  }
+
+  /* ------------------------------------------------------------
+   * 4. REFLEX CHAIN (Go / No-Go Rule Reaction)
+   * ------------------------------------------------------------ */
+  function startReflex(ctx) {
+    const { arena, isDaily, seed, hud, toast, flash, onComplete } = ctx;
+    const rand = makeRng(seed + 404);
+    const totalTrials = isDaily ? GAME_META.reflex.dailyTrials : GAME_META.reflex.soloTrials;
+
+    const COLORS = [
+      { id: 'cyan', name: 'CYAN', hex: '#22d3ee' },
+      { id: 'lime', name: 'LIME', hex: '#b7ff3c' },
+      { id: 'coral', name: 'CORAL', hex: '#ff5d73' },
+      { id: 'violet', name: 'VIOLET', hex: '#a78bfa' },
+    ];
+    const SHAPES = [
+      { id: 'tri', glyph: '▲', name: 'TRIANGLE' },
+      { id: 'cir', glyph: '●', name: 'CIRCLE' },
+      { id: 'dia', glyph: '◆', name: 'DIAMOND' },
+    ];
+    const RULES = [
+      { label: 'TAP ONLY CYAN', test: (s) => s.kind === 'shape' && s.color.id === 'cyan' },
+      { label: 'TAP ONLY ▲ TRIANGLES', test: (s) => s.kind === 'shape' && s.shape.id === 'tri' },
+      { label: 'AVOID CORAL', test: (s) => s.color.id !== 'coral' },
+      { label: 'TAP ONLY EVEN', test: (s) => s.kind === 'num' && s.num % 2 === 0 },
+      { label: 'TAP ONLY LIME', test: (s) => s.kind === 'shape' && s.color.id === 'lime' },
+    ];
+
+    let score = 0;
+    let streak = 0;
+    let maxStreak = 0;
+    let hits = 0;
+    let trial = 0;
+    let reactionTimes = [];
+    let currentRule = RULES[0];
+    let state = 'waiting'; // 'waiting' | 'showing' | 'cooldown'
+    let stim = null;
+    let stimShownAt = 0;
+    let timers = [];
+    let ended = false;
+
+    function addTimer(fn, ms) {
+      const id = setTimeout(() => {
+        if (!ended) fn();
+      }, ms);
+      timers.push(id);
+    }
+
+    function clearTimers() {
+      timers.forEach(clearTimeout);
+      timers = [];
+    }
+
+    arena.innerHTML = `
+      <div class="reflex-rule-card" id="reflexRule">TAP ONLY CYAN</div>
+      <div class="reflex-pad" id="reflexPad" role="button" tabindex="0" aria-label="Reflex action pad">
+        <span class="reflex-wait" id="reflexContent">GET READY…</span>
+      </div>
+      <div class="reflex-stats-row">
+        <span>Trial: <strong class="mono" id="reflexTrial">0/${totalTrials}</strong></span>
+        <span>Avg RT: <strong class="mono accent-lime" id="reflexAvg">—</strong></span>
+        <span>Tap: <strong class="mono">SPACE / CLICK</strong></span>
+      </div>
+    `;
+
+    const ruleEl = arena.querySelector('#reflexRule');
+    const padEl = arena.querySelector('#reflexPad');
+    const trialEl = arena.querySelector('#reflexTrial');
+    const avgEl = arena.querySelector('#reflexAvg');
+
+    function updateHud() {
+      const left = Math.max(0, totalTrials - trial);
+      hud({
+        score,
+        streak,
+        mult: multForStreak(streak),
+        timer: left,
+        timerLabel: 'LEFT',
+        progress: (left / totalTrials) * 100,
+        urgent: left <= 3,
+      });
+      trialEl.textContent = `${trial}/${totalTrials}`;
+      if (reactionTimes.length) {
+        const avg = Math.round(reactionTimes.reduce((a, b) => a + b, 0) / reactionTimes.length);
+        avgEl.textContent = `${avg} ms`;
+      }
+    }
+
+    function makeStim(rule) {
+      const isNumRule = rule.label.includes('EVEN');
+      const wantMatch = rand() < 0.6;
+      let candidate;
+      for (let i = 0; i < 20; i++) {
+        if (isNumRule) {
+          const num = 1 + Math.floor(rand() * 9);
+          candidate = { kind: 'num', num, color: pick(COLORS, rand) };
+        } else {
+          candidate = { kind: 'shape', shape: pick(SHAPES, rand), color: pick(COLORS, rand) };
+        }
+        if (rule.test(candidate) === wantMatch) break;
+      }
+      return candidate;
+    }
+
+    function queueNext() {
+      if (ended) return;
+      if (trial >= totalTrials) {
+        finish();
+        return;
+      }
+
+      // Rotate rule every 5 trials for freshness
+      if (trial % 5 === 0) {
+        const nextRule = RULES[Math.floor(trial / 5) % RULES.length];
+        if (trial > 0 && nextRule !== currentRule) {
+          Audio.flip();
+          toast('NEW RULE!', 'info');
+        }
+        currentRule = nextRule;
+        ruleEl.textContent = currentRule.label;
+      }
+
+      state = 'waiting';
+      stim = null;
+      padEl.classList.remove('active-stim');
+      padEl.innerHTML = `<span class="reflex-wait">WAIT…</span>`;
+
+      const delay = 420 + Math.floor(rand() * 720);
+      addTimer(showStim, delay);
+      updateHud();
+    }
+
+    function showStim() {
+      if (ended) return;
+      trial++;
+      stim = makeStim(currentRule);
+      stim.isMatch = currentRule.test(stim);
+      state = 'showing';
+      stimShownAt = performance.now();
+
+      const glyph = stim.kind === 'num' ? String(stim.num) : stim.shape.glyph;
+      const caption = stim.kind === 'num' ? stim.color.name : `${stim.color.name} ${stim.shape.name}`;
+      padEl.classList.add('active-stim');
+      padEl.innerHTML = `
+        <div class="reflex-stim">
+          <div class="reflex-shape" style="color:${stim.color.hex}">${glyph}</div>
+          <div class="reflex-label">${caption}</div>
+        </div>
+      `;
+      updateHud();
+
+      // Auto-expire stimulus window
+      const windowMs = 1150;
+      addTimer(() => {
+        if (state !== 'showing') return;
+        state = 'cooldown';
+        if (stim.isMatch) {
+          streak = 0;
+          Audio.wrong();
+          flash('bad');
+          toast('TOO SLOW', 'bad');
+        } else {
+          hits++;
+          streak++;
+          maxStreak = Math.max(maxStreak, streak);
+          const pts = 90 * multForStreak(streak);
+          score += pts;
+          Audio.correct(streak);
+          flash('good');
+          toast(`CLEAN DODGE +${pts}`, 'good');
+        }
+        updateHud();
+        addTimer(queueNext, 340);
+      }, windowMs);
+    }
+
+    function triggerAction() {
+      if (ended || state === 'cooldown') return;
+
+      if (state === 'waiting') {
+        streak = 0;
+        score = Math.max(0, score - 30);
+        Audio.wrong();
+        flash('bad');
+        toast('TOO EARLY -30', 'bad');
+        updateHud();
+        return;
+      }
+
+      if (state === 'showing' && stim) {
+        const rt = Math.round(performance.now() - stimShownAt);
+        state = 'cooldown';
+        clearTimers();
+
+        if (stim.isMatch) {
+          hits++;
+          streak++;
+          maxStreak = Math.max(maxStreak, streak);
+          reactionTimes.push(rt);
+          const speedPts = Math.max(40, Math.round((950 - rt) / 5));
+          const pts = (80 + speedPts) * multForStreak(streak);
+          score += pts;
+          Audio.correct(streak);
+          flash('good');
+          toast(`${rt} ms • +${pts}`, 'good');
+        } else {
+          streak = 0;
+          score = Math.max(0, score - 50);
+          Audio.wrong();
+          flash('bad');
+          toast('FAKE-OUT! -50', 'bad');
+        }
+        updateHud();
+        addTimer(queueNext, 360);
+      }
+    }
+
+    const onPadClick = () => triggerAction();
+    const onKey = (e) => {
+      if (e.code === 'Space' || e.key === 'Enter') {
+        e.preventDefault();
+        triggerAction();
+      }
+    };
+
+    padEl.addEventListener('pointerdown', onPadClick);
+    window.addEventListener('keydown', onKey);
+
+    function finish() {
+      if (ended) return;
+      ended = true;
+      cleanup();
+      const avgRt = reactionTimes.length
+        ? Math.round(reactionTimes.reduce((a, b) => a + b, 0) / reactionTimes.length)
+        : null;
+      onComplete({
+        mode: 'reflex',
+        statKey: 'reflex',
+        score,
+        accuracy: totalTrials ? Math.round((hits / totalTrials) * 100) : 0,
+        avgReactionMs: avgRt,
+        maxStreak,
+      });
+    }
+
+    function cleanup() {
+      clearTimers();
+      padEl.removeEventListener('pointerdown', onPadClick);
+      window.removeEventListener('keydown', onKey);
+    }
+
+    updateHud();
+    addTimer(queueNext, 500);
+
+    return { destroy: () => { ended = true; cleanup(); } };
+  }
+
+  window.SynapseGames = {
+    meta: GAME_META,
+    runners: {
+      stroop: startStroop,
+      pulse: startPulse,
+      flux: startFlux,
+      reflex: startReflex,
+    },
+  };
+})();
+
+</script>
+<script>
+/**
+ * SYNAPSE — Brain Gym App Controller
+ * Manages views, Daily Workout circuit, PHP API sync (+ localStorage fallback),
+ * player profile/streaks, leaderboard modal, and share card copy.
+ */
+(function () {
+  const Audio = window.SynapseAudio;
+  const { meta: GAME_META, runners } = window.SynapseGames;
+
+  const DAILY_ORDER = ['stroop', 'pulse', 'flux', 'reflex'];
+  const STORAGE_PLAYER = 'synapse_player_name';
+  const STORAGE_BESTS = 'synapse_personal_bests';
+  const STORAGE_FALLBACK_LB = 'synapse_fallback_leaderboard';
+  const STORAGE_PROFILE = 'synapse_local_profile';
+
+  function parseBootConfig() {
+    try {
+      const raw = document.body?.dataset?.boot;
+      if (raw && !raw.trim().startsWith('<')) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch {
+      // Fallback below when served without PHP
+    }
+    return {
+      backend: 'local',
+      apiUrl: 'api.php',
+      daily: computeClientDaily(),
+    };
+  }
+
+  const boot = parseBootConfig();
+
+  function readStr(key, fallback) {
+    try { return window.localStorage.getItem(key) || fallback; } catch { return fallback; }
+  }
+
+  function writeStr(key, val) {
+    try { window.localStorage.setItem(key, val); } catch {}
+  }
+
+  const state = {
+    backendOnline: false,
+    daily: boot.daily || computeClientDaily(),
+    player: readStr(STORAGE_PLAYER, 'anon'),
+    profile: readJson(STORAGE_PROFILE, { runs: 0, streak: 0, lastDate: '', best: {} }),
+    bests: readJson(STORAGE_BESTS, {}),
+    leaderboards: { daily: [], stroop: [], pulse: [], flux: [], reflex: [] },
+    totalRuns: 0,
+    activeView: 'lobby',
+    lbMode: 'daily',
+
+    // Session state
+    isDailyWorkout: false,
+    workoutIndex: 0,
+    workoutResults: [],
+    currentMode: null,
+    activeController: null,
+    lastResult: null,
+    scoreSaved: false,
+  };
+
+  function computeClientDaily() {
+    const now = new Date();
+    const date = now.toISOString().slice(0, 10);
+    let h = 2166136261;
+    for (let i = 0; i < date.length; i++) {
+      h ^= date.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    const label = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+    return { date, seed: Math.abs(h) || 20261227, label };
+  }
+
+  function readJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function writeJson(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch {
+      // Ignore quota errors
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  /* ---------- DOM References ---------- */
+  const el = {
+    views: {
+      lobby: document.getElementById('viewLobby'),
+      intro: document.getElementById('viewIntro'),
+      game: document.getElementById('viewGame'),
+      results: document.getElementById('viewResults'),
+    },
+    playerLabel: document.getElementById('playerLabel'),
+    streakLabel: document.getElementById('streakLabel'),
+    dailyDateLabel: document.getElementById('dailyDateLabel'),
+    dailySeedLabel: document.getElementById('dailySeedLabel'),
+    dailyBestBadge: document.getElementById('dailyBestBadge'),
+    totalRunsLabel: document.getElementById('totalRunsLabel'),
+    topPlayerName: document.getElementById('topPlayerName'),
+    topPlayerScore: document.getElementById('topPlayerScore'),
+    backendDot: document.getElementById('backendDot'),
+    backendStatusText: document.getElementById('backendStatusText'),
+
+    // Intro
+    workoutSteps: document.getElementById('workoutSteps'),
+    introTag: document.getElementById('introTag'),
+    introTitle: document.getElementById('introTitle'),
+    introRule: document.getElementById('introRule'),
+    introControls: document.getElementById('introControls'),
+    btnGoRound: document.getElementById('btnGoRound'),
+
+    // Game HUD
+    hudModeLabel: document.getElementById('hudModeLabel'),
+    hudSubLabel: document.getElementById('hudSubLabel'),
+    hudScore: document.getElementById('hudScore'),
+    hudStreak: document.getElementById('hudStreak'),
+    hudStreakBox: document.getElementById('hudStreakBox'),
+    hudMult: document.getElementById('hudMult'),
+    hudTimer: document.getElementById('hudTimer'),
+    hudTimerLabel: document.getElementById('hudTimerLabel'),
+    timerBox: document.querySelector('.timer-box'),
+    hudProgress: document.getElementById('hudProgress'),
+    arenaWrap: document.getElementById('arenaWrap'),
+    gameArena: document.getElementById('gameArena'),
+    feedbackToast: document.getElementById('feedbackToast'),
+
+    // Results
+    resultsTag: document.getElementById('resultsTag'),
+    resultsRankTitle: document.getElementById('resultsRankTitle'),
+    resultsRankDesc: document.getElementById('resultsRankDesc'),
+    resultsScore: document.getElementById('resultsScore'),
+    resultsRankChip: document.getElementById('resultsRankChip'),
+    resAccuracy: document.getElementById('resAccuracy'),
+    resStreak: document.getElementById('resStreak'),
+    resSpeed: document.getElementById('resSpeed'),
+    resBest: document.getElementById('resBest'),
+    breakdownPanel: document.getElementById('breakdownPanel'),
+    breakdownBars: document.getElementById('breakdownBars'),
+    saveScoreForm: document.getElementById('saveScoreForm'),
+    playerNameInput: document.getElementById('playerNameInput'),
+    btnSubmitScore: document.getElementById('btnSubmitScore'),
+    saveFeedback: document.getElementById('saveFeedback'),
+    btnShareResult: document.getElementById('btnShareResult'),
+
+    // Sound
+    btnSound: document.getElementById('btnSound'),
+    iconSoundOn: document.getElementById('iconSoundOn'),
+    iconSoundOff: document.getElementById('iconSoundOff'),
+
+    // Modals
+    lbModal: document.getElementById('leaderboardModal'),
+    lbTabs: document.getElementById('lbTabs'),
+    lbTableBody: document.getElementById('lbTableBody'),
+    profileModal: document.getElementById('profileModal'),
+    profileForm: document.getElementById('profileForm'),
+    profileNameInput: document.getElementById('profileNameInput'),
+    profileStatsBox: document.getElementById('profileStatsBox'),
+  };
+
+  /* ---------- View Switching ---------- */
+  function showView(name) {
+    state.activeView = name;
+    Object.entries(el.views).forEach(([k, node]) => {
+      node.classList.toggle('active', k === name);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ---------- Fallback Local Leaderboard Seed ---------- */
+  function getFallbackData() {
+    const existing = readJson(STORAGE_FALLBACK_LB, null);
+    if (existing && Array.isArray(existing.entries)) return existing;
+    const today = state.daily.date;
+    const seeded = {
+      entries: [
+        { id: 'f-1', player: 'kai.exe', mode: 'daily', score: 6420, accuracy: 91, avgReactionMs: 318, date: today },
+        { id: 'f-2', player: 'mira', mode: 'daily', score: 5890, accuracy: 88, avgReactionMs: 342, date: today },
+        { id: 'f-3', player: 'devon99', mode: 'daily', score: 5240, accuracy: 84, avgReactionMs: 371, date: today },
+        { id: 'f-4', player: 'zoe_v', mode: 'stroop', score: 2350, accuracy: 95, avgReactionMs: 412, date: today },
+        { id: 'f-5', player: 'rohan', mode: 'pulse', score: 1980, accuracy: 90, avgReactionMs: null, date: today },
+        { id: 'f-6', player: 'talia', mode: 'flux', score: 2460, accuracy: 92, avgReactionMs: 940, date: today },
+        { id: 'f-7', player: 'nico', mode: 'reflex', score: 1820, accuracy: 89, avgReactionMs: 289, date: today },
+      ],
+    };
+    writeJson(STORAGE_FALLBACK_LB, seeded);
+    return seeded;
+  }
+
+  function groupLeaderboards(entries) {
+    const grouped = { daily: [], stroop: [], pulse: [], flux: [], reflex: [] };
+    entries.forEach((e) => {
+      if (grouped[e.mode]) grouped[e.mode].push(e);
+    });
+    Object.keys(grouped).forEach((m) => {
+      grouped[m].sort((a, b) => (b.score - a.score) || ((b.accuracy || 0) - (a.accuracy || 0)));
+      grouped[m] = grouped[m].slice(0, 10);
+    });
+    return grouped;
+  }
+
+  /* ---------- API Sync ---------- */
+  async function syncFromBackend() {
+    if (boot.backend === 'static' || !boot.apiUrl) {
+      state.backendOnline = false;
+      const fb = getFallbackData();
+      state.leaderboards = groupLeaderboards(fb.entries);
+      state.totalRuns = fb.entries.length;
+      el.backendDot.className = 'status-dot fallback';
+      el.backendStatusText.textContent = 'Static mode (scores saved in browser)';
+      renderLobbyStats();
+      renderLeaderboardTable();
+      return;
+    }
+
+    const url = `${boot.apiUrl}?action=status&mode=daily&player=${encodeURIComponent(state.player)}`;
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      const text = await res.text();
+      // If a static server served raw PHP source, fallback cleanly
+      if (text.trim().startsWith('<?php')) throw new Error('PHP not executed');
+      const data = JSON.parse(text);
+      if (!data || !data.ok) throw new Error('Bad API response');
+
+      state.backendOnline = true;
+      state.daily = data.daily || state.daily;
+      state.leaderboards = data.leaderboards || state.leaderboards;
+      state.totalRuns = data.totalRuns || 0;
+      if (data.profile) {
+        state.profile = data.profile;
+        if (data.profile.best) {
+          Object.entries(data.profile.best).forEach(([m, v]) => {
+            state.bests[m] = Math.max(state.bests[m] || 0, v);
+          });
+          writeJson(STORAGE_BESTS, state.bests);
+        }
+      }
+      el.backendDot.className = 'status-dot online';
+      el.backendStatusText.textContent = 'PHP leaderboard live (data/leaderboard.json)';
+    } catch {
+      state.backendOnline = false;
+      const fb = getFallbackData();
+      state.leaderboards = groupLeaderboards(fb.entries);
+      state.totalRuns = fb.entries.length;
+      el.backendDot.className = 'status-dot fallback';
+      el.backendStatusText.textContent = 'Local mode active (run via PHP server for shared leaderboard)';
+    }
+    renderLobbyStats();
+    renderLeaderboardTable();
+  }
+
+  async function submitScoreToBackend(payload) {
+    if (state.backendOnline) {
+      const res = await fetch(`${boot.apiUrl}?action=submit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!data || !data.ok) throw new Error(data?.error || 'Could not save score');
+      state.leaderboards = data.leaderboards || state.leaderboards;
+      state.totalRuns = data.totalRuns || state.totalRuns;
+      if (data.profile) {
+        state.profile = data.profile;
+        writeJson(STORAGE_PROFILE, data.profile);
+      }
+      return { rank: data.rank, savedVia: 'PHP server' };
+    }
+
+    // LocalStorage fallback
+    const fb = getFallbackData();
+    const entry = {
+      id: `loc-${Date.now()}`,
+      player: payload.player,
+      mode: payload.mode,
+      score: payload.score,
+      accuracy: payload.accuracy,
+      avgReactionMs: payload.avgReactionMs,
+      date: state.daily.date,
+    };
+    fb.entries.push(entry);
+    writeJson(STORAGE_FALLBACK_LB, fb);
+    state.leaderboards = groupLeaderboards(fb.entries);
+    state.totalRuns = fb.entries.length;
+
+    const board = state.leaderboards[payload.mode] || [];
+    const idx = board.findIndex((r) => r.id === entry.id);
+
+    // Update local streak
+    const today = state.daily.date;
+    const prev = state.profile || { runs: 0, streak: 0, lastDate: '', best: {} };
+    prev.runs = (prev.runs || 0) + 1;
+    if (prev.lastDate !== today) {
+      const y = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      prev.streak = prev.lastDate === y ? (prev.streak || 0) + 1 : 1;
+      prev.lastDate = today;
+    }
+    prev.best = prev.best || {};
+    prev.best[payload.mode] = Math.max(prev.best[payload.mode] || 0, payload.score);
+    state.profile = prev;
+    writeJson(STORAGE_PROFILE, prev);
+
+    return { rank: idx >= 0 ? idx + 1 : null, savedVia: 'local storage' };
+  }
+
+  /* ---------- UI Rendering ---------- */
+  function renderLobbyStats() {
+    el.playerLabel.textContent = state.player;
+    const streak = state.profile?.streak || 0;
+    el.streakLabel.textContent = `${streak}d streak`;
+    el.dailyDateLabel.textContent = state.daily.label;
+    el.dailySeedLabel.textContent = `#${(state.daily.seed % 65535).toString(16).toUpperCase()}`;
+    el.totalRunsLabel.textContent = state.totalRuns ? String(state.totalRuns) : '—';
+
+    const dailyBest = state.bests.daily;
+    el.dailyBestBadge.textContent = dailyBest ? `Best: ${dailyBest.toLocaleString()}` : 'Best: —';
+
+    ['stroop', 'pulse', 'flux', 'reflex'].forEach((m) => {
+      const node = document.getElementById(`best-${m}`);
+      if (node) {
+        node.textContent = state.bests[m] ? `BEST ${state.bests[m].toLocaleString()}` : 'BEST —';
+      }
+    });
+
+    const topDaily = (state.leaderboards.daily || [])[0];
+    if (topDaily) {
+      el.topPlayerName.textContent = topDaily.player;
+      el.topPlayerScore.textContent = topDaily.score.toLocaleString();
+    } else {
+      el.topPlayerName.textContent = 'Be first!';
+      el.topPlayerScore.textContent = '—';
+    }
+  }
+
+  function renderSoundIcon() {
+    const on = Audio.isEnabled();
+    el.iconSoundOn.classList.toggle('hidden', !on);
+    el.iconSoundOff.classList.toggle('hidden', on);
+    el.btnSound.setAttribute('aria-pressed', String(on));
+  }
+
+  function renderLeaderboardTable() {
+    const rows = state.leaderboards[state.lbMode] || [];
+    if (!rows.length) {
+      el.lbTableBody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--dim);padding:24px;">No scores yet — claim #1!</td></tr>`;
+      return;
+    }
+    const me = state.player.toLowerCase();
+    el.lbTableBody.innerHTML = rows.map((row, idx) => {
+      const rank = idx + 1;
+      const isYou = me !== 'anon' && String(row.player || '').toLowerCase() === me;
+      const badgeCls = rank <= 3 ? `lb-rank-badge lb-rank-${rank}` : 'lb-rank-badge';
+      const speed = row.avgReactionMs ? `${row.avgReactionMs}ms` : '—';
+      return `
+        <tr class="${isYou ? 'is-you' : ''}">
+          <td><span class="${badgeCls}">${rank}</span></td>
+          <td><strong>${escapeHtml(row.player)}</strong></td>
+          <td class="mono"><strong>${Number(row.score).toLocaleString()}</strong></td>
+          <td class="mono">${row.accuracy ?? '—'}%</td>
+          <td class="mono">${speed}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  /* ---------- HUD & Feedback Helpers ---------- */
+  let toastTimer = null;
+  function showToast(msg, kind = 'good') {
+    el.feedbackToast.textContent = msg;
+    el.feedbackToast.className = `feedback-toast show ${kind}`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.feedbackToast.classList.remove('show');
+    }, 620);
+  }
+
+  function flashArena(kind) {
+    const cls = kind === 'good' ? 'flash-good' : 'flash-bad';
+    el.arenaWrap.classList.remove('flash-good', 'flash-bad');
+    void el.arenaWrap.offsetWidth;
+    el.arenaWrap.classList.add(cls);
+    setTimeout(() => el.arenaWrap.classList.remove(cls), 260);
+  }
+
+  function updateHud({ score, streak, mult, timer, timerLabel, progress, urgent }) {
+    el.hudScore.textContent = Number(score).toLocaleString();
+    el.hudStreak.textContent = String(streak);
+    el.hudStreakBox.classList.toggle('hot', streak >= 5);
+    el.hudMult.textContent = `×${mult}`;
+    el.hudTimer.textContent = String(timer);
+    if (timerLabel) el.hudTimerLabel.textContent = timerLabel;
+    el.hudProgress.style.width = `${Math.max(0, Math.min(100, progress))}%`;
+    el.timerBox.classList.toggle('urgent', Boolean(urgent));
+  }
+
+  /* ---------- Launch Flow ---------- */
+  function destroyActiveGame() {
+    if (state.activeController) {
+      state.activeController.destroy();
+      state.activeController = null;
+    }
+  }
+
+  function startDailyWorkout() {
+    Audio.click();
+    state.isDailyWorkout = true;
+    state.workoutIndex = 0;
+    state.workoutResults = [];
+    prepareIntro(DAILY_ORDER[0]);
+  }
+
+  function startSoloGame(mode) {
+    Audio.click();
+    state.isDailyWorkout = false;
+    state.workoutIndex = 0;
+    state.workoutResults = [];
+    prepareIntro(mode);
+  }
+
+  function prepareIntro(mode) {
+    destroyActiveGame();
+    state.currentMode = mode;
+    const m = GAME_META[mode];
+
+    el.introTag.textContent = m.tag;
+    el.introTag.className = `tag ${m.tagClass}`;
+    el.introTitle.textContent = m.name;
+    el.introRule.textContent = m.rule;
+    el.introControls.innerHTML = m.controls.map((c) => `<span class="ctrl-pill">${escapeHtml(c)}</span>`).join('');
+
+    if (state.isDailyWorkout) {
+      el.workoutSteps.classList.remove('hidden');
+      el.workoutSteps.querySelectorAll('.w-step').forEach((node) => {
+        const i = Number(node.dataset.step);
+        node.classList.toggle('active', i === state.workoutIndex);
+        node.classList.toggle('done', i < state.workoutIndex);
+      });
+    } else {
+      el.workoutSteps.classList.add('hidden');
+    }
+
+    el.btnGoRound.querySelector('span').textContent =
+      state.isDailyWorkout && state.workoutIndex > 0 ? 'Next Round!' : 'Ready? Go!';
+
+    showView('intro');
+  }
+
+  function launchCurrentRound() {
+    Audio.click();
+    const mode = state.currentMode;
+    const m = GAME_META[mode];
+    const seed = state.isDailyWorkout ? state.daily.seed : Math.floor(Math.random() * 999999);
+
+    el.hudModeLabel.textContent = m.name.toUpperCase();
+    el.hudSubLabel.textContent = state.isDailyWorkout
+      ? `Daily Workout • Round ${state.workoutIndex + 1}/4`
+      : 'Quick Play';
+
+    el.gameArena.innerHTML = '';
+    el.feedbackToast.classList.remove('show');
+    showView('game');
+
+    state.activeController = runners[mode]({
+      arena: el.gameArena,
+      isDaily: state.isDailyWorkout,
+      seed,
+      hud: updateHud,
+      toast: showToast,
+      flash: flashArena,
+      onComplete: handleRoundComplete,
+    });
+  }
+
+  function handleRoundComplete(roundResult) {
+    destroyActiveGame();
+    Audio.finish();
+
+    if (state.isDailyWorkout) {
+      state.workoutResults.push(roundResult);
+      state.workoutIndex++;
+      if (state.workoutIndex < DAILY_ORDER.length) {
+        prepareIntro(DAILY_ORDER[state.workoutIndex]);
+        return;
+      }
+      // All 4 daily rounds finished!
+      const totalScore = state.workoutResults.reduce((s, r) => s + r.score, 0);
+      const avgAcc = Math.round(
+        state.workoutResults.reduce((s, r) => s + r.accuracy, 0) / state.workoutResults.length
+      );
+      const peakStreak = Math.max(...state.workoutResults.map((r) => r.maxStreak));
+      const reflexRes = state.workoutResults.find((r) => r.mode === 'reflex');
+      const breakdown = {};
+      state.workoutResults.forEach((r) => {
+        breakdown[r.statKey] = r.score;
+      });
+      showResults({
+        mode: 'daily',
+        score: totalScore,
+        accuracy: avgAcc,
+        maxStreak: peakStreak,
+        avgReactionMs: reflexRes?.avgReactionMs ?? null,
+        breakdown,
+      });
+    } else {
+      showResults({
+        mode: roundResult.mode,
+        score: roundResult.score,
+        accuracy: roundResult.accuracy,
+        maxStreak: roundResult.maxStreak,
+        avgReactionMs: roundResult.avgReactionMs,
+        breakdown: null,
+      });
+    }
+  }
+
+  function rankForScore(mode, score) {
+    if (mode === 'daily') {
+      if (score >= 7000) return { title: 'Neural Beast', desc: 'Top-tier focus, memory, and reflexes today.' };
+      if (score >= 5500) return { title: 'Locked In', desc: 'Clean combos across all four systems.' };
+      if (score >= 3800) return { title: 'Flow State', desc: 'Solid rhythm. One more run pushes higher.' };
+      if (score >= 2200) return { title: 'Dialed In', desc: 'Brain warmed up and firing smoothly.' };
+      return { title: 'Warmup Lap', desc: 'First set done — watch the streaks climb next run.' };
+    }
+    if (score >= 2200) return { title: 'Cracked Run', desc: 'Seriously sharp under pressure.' };
+    if (score >= 1400) return { title: 'Locked In', desc: 'Fast hands and clean decision making.' };
+    if (score >= 800) return { title: 'Flow State', desc: 'Strong pace — chase a higher multiplier.' };
+    return { title: 'Warmup', desc: 'Solid calibration run. Go again!' };
+  }
+
+  function showResults(res) {
+    state.lastResult = res;
+    state.scoreSaved = false;
+
+    const isDaily = res.mode === 'daily';
+    const prevBest = state.bests[res.mode] || 0;
+    const isNewBest = res.score > prevBest;
+    if (isNewBest) {
+      state.bests[res.mode] = res.score;
+      writeJson(STORAGE_BESTS, state.bests);
+    }
+
+    const rankInfo = rankForScore(res.mode, res.score);
+    if (isDaily) {
+      el.resultsTag.textContent = `DAILY WORKOUT • ${state.daily.label}`;
+      el.resultsTag.className = 'tag tag-daily';
+    } else {
+      const m = GAME_META[res.mode];
+      el.resultsTag.textContent = `${m.tag} • ${m.name}`;
+      el.resultsTag.className = `tag ${m.tagClass}`;
+    }
+
+    el.resultsRankTitle.textContent = rankInfo.title;
+    el.resultsRankDesc.textContent = rankInfo.desc;
+    el.resultsScore.textContent = res.score.toLocaleString();
+    el.resultsRankChip.textContent = isNewBest ? 'NEW BEST' : '';
+    el.resultsRankChip.classList.toggle('hidden', !isNewBest);
+
+    el.resAccuracy.textContent = `${res.accuracy}%`;
+    el.resStreak.textContent = String(res.maxStreak);
+    el.resSpeed.textContent = res.avgReactionMs ? `${res.avgReactionMs} ms` : '—';
+    el.resBest.textContent = Math.max(prevBest, res.score).toLocaleString();
+
+    // Breakdown bars for Daily Workout
+    if (isDaily && res.breakdown) {
+      el.breakdownPanel.classList.remove('hidden');
+      const items = [
+        { key: 'focus', label: 'Focus', color: '#22d3ee' },
+        { key: 'memory', label: 'Memory', color: '#a78bfa' },
+        { key: 'logic', label: 'Logic', color: '#b7ff3c' },
+        { key: 'reflex', label: 'Reflex', color: '#ff5d73' },
+      ];
+      const maxVal = Math.max(1500, ...items.map((i) => res.breakdown[i.key] || 0));
+      el.breakdownBars.innerHTML = items.map((it) => {
+        const v = res.breakdown[it.key] || 0;
+        const pct = Math.min(100, Math.round((v / maxVal) * 100));
+        return `
+          <div class="bar-row">
+            <span class="bar-label">${it.label}</span>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${pct}%; background:${it.color}"></div>
+            </div>
+            <span class="bar-val">${v.toLocaleString()}</span>
+          </div>
+        `;
+      }).join('');
+    } else {
+      el.breakdownPanel.classList.add('hidden');
+    }
+
+    el.playerNameInput.value = state.player === 'anon' ? '' : state.player;
+    el.btnSubmitScore.disabled = false;
+    el.btnSubmitScore.textContent = 'Save Score';
+    el.saveFeedback.classList.add('hidden');
+
+    renderLobbyStats();
+    showView('results');
+  }
+
+  /* ---------- Share Card ---------- */
+  async function copyShareCard() {
+    if (!state.lastResult) return;
+    const r = state.lastResult;
+    const lines = [
+      `⚡ SYNAPSE Brain Gym — ${r.mode === 'daily' ? `Daily (${state.daily.label})` : GAME_META[r.mode].name}`,
+      `Score: ${r.score.toLocaleString()} | Acc: ${r.accuracy}% | Peak Streak: ${r.maxStreak}${r.avgReactionMs ? ` | ${r.avgReactionMs}ms` : ''}`,
+    ];
+    if (r.breakdown) {
+      lines.push(`Focus ${r.breakdown.focus} • Memory ${r.breakdown.memory} • Logic ${r.breakdown.logic} • Reflex ${r.breakdown.reflex}`);
+    }
+    const text = lines.join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      el.btnShareResult.textContent = 'Copied!';
+    } catch {
+      el.btnShareResult.textContent = 'Select & copy';
+      window.prompt('Copy your score card:', text);
+    }
+    setTimeout(() => { el.btnShareResult.textContent = 'Copy Share Card'; }, 1800);
+  }
+
+  /* ---------- Modals ---------- */
+  function openLeaderboard(mode) {
+    Audio.click();
+    state.lbMode = mode || state.lbMode || 'daily';
+    el.lbTabs.querySelectorAll('.tab-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.lbMode === state.lbMode);
+    });
+    renderLeaderboardTable();
+    el.lbModal.classList.remove('hidden');
+  }
+
+  function closeLeaderboard() {
+    el.lbModal.classList.add('hidden');
+  }
+
+  function openProfileModal() {
+    Audio.click();
+    el.profileNameInput.value = state.player === 'anon' ? '' : state.player;
+    const p = state.profile || {};
+    el.profileStatsBox.innerHTML = `
+      <div class="p-stat"><span>TOTAL RUNS</span><strong class="mono">${p.runs || 0}</strong></div>
+      <div class="p-stat"><span>DAILY STREAK</span><strong class="mono accent-lime">${p.streak || 0} day${(p.streak || 0) === 1 ? '' : 's'}</strong></div>
+      <div class="p-stat"><span>DAILY BEST</span><strong class="mono">${(state.bests.daily || 0).toLocaleString()}</strong></div>
+      <div class="p-stat"><span>STORAGE</span><strong class="mono">${state.backendOnline ? 'PHP JSON' : 'Local'}</strong></div>
+    `;
+    el.profileModal.classList.remove('hidden');
+    setTimeout(() => el.profileNameInput.focus(), 60);
+  }
+
+  function closeProfileModal() {
+    el.profileModal.classList.add('hidden');
+  }
+
+  function sanitizeTag(raw) {
+    return raw.trim().replace(/\s+/g, ' ').replace(/[^\w.\- ]/g, '').slice(0, 18) || 'anon';
+  }
+
+  /* ---------- Event Wiring ---------- */
+  document.getElementById('btnHome').addEventListener('click', () => {
+    Audio.click();
+    destroyActiveGame();
+    showView('lobby');
+  });
+
+  document.getElementById('btnStartDaily').addEventListener('click', startDailyWorkout);
+
+  document.querySelectorAll('.game-card').forEach((card) => {
+    card.addEventListener('click', (e) => {
+      const mode = card.dataset.mode || e.target.closest('[data-launch]')?.dataset.launch;
+      if (mode && runners[mode]) startSoloGame(mode);
+    });
+  });
+
+  document.getElementById('btnCancelIntro').addEventListener('click', () => {
+    Audio.click();
+    destroyActiveGame();
+    showView('lobby');
+  });
+
+  el.btnGoRound.addEventListener('click', launchCurrentRound);
+
+  document.getElementById('btnQuitGame').addEventListener('click', () => {
+    Audio.click();
+    destroyActiveGame();
+    showView('lobby');
+  });
+
+  el.btnSound.addEventListener('click', () => {
+    Audio.toggle();
+    renderSoundIcon();
+  });
+
+  document.getElementById('btnLeaderboard').addEventListener('click', () => openLeaderboard('daily'));
+  document.getElementById('btnCloseLeaderboard').addEventListener('click', closeLeaderboard);
+  el.lbModal.addEventListener('click', (e) => {
+    if (e.target === el.lbModal) closeLeaderboard();
+  });
+
+  el.lbTabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+    Audio.click();
+    state.lbMode = btn.dataset.lbMode;
+    el.lbTabs.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    renderLeaderboardTable();
+  });
+
+  document.getElementById('btnProfilePill').addEventListener('click', openProfileModal);
+  document.getElementById('btnCloseProfile').addEventListener('click', closeProfileModal);
+  el.profileModal.addEventListener('click', (e) => {
+    if (e.target === el.profileModal) closeProfileModal();
+  });
+
+  el.profileForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    state.player = sanitizeTag(el.profileNameInput.value);
+    writeStr(STORAGE_PLAYER, state.player);
+    renderLobbyStats();
+    closeProfileModal();
+    syncFromBackend();
+  });
+
+  el.saveScoreForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!state.lastResult || state.scoreSaved) return;
+    const tag = sanitizeTag(el.playerNameInput.value);
+    state.player = tag;
+    writeStr(STORAGE_PLAYER, tag);
+    renderLobbyStats();
+
+    el.btnSubmitScore.disabled = true;
+    el.btnSubmitScore.textContent = 'Saving…';
+
+    try {
+      const result = await submitScoreToBackend({
+        player: tag,
+        mode: state.lastResult.mode,
+        score: state.lastResult.score,
+        accuracy: state.lastResult.accuracy,
+        avgReactionMs: state.lastResult.avgReactionMs,
+        maxStreak: state.lastResult.maxStreak,
+        breakdown: state.lastResult.breakdown,
+      });
+      state.scoreSaved = true;
+      el.btnSubmitScore.textContent = 'Saved ✓';
+      el.saveFeedback.textContent = result.rank
+        ? `Saved to ${result.savedVia}! You ranked #${result.rank} in ${state.lastResult.mode.toUpperCase()}.`
+        : `Saved to ${result.savedVia}!`;
+      el.saveFeedback.classList.remove('hidden');
+      if (result.rank) {
+        el.resultsRankChip.textContent = `#${result.rank} ${state.lastResult.mode.toUpperCase()}`;
+        el.resultsRankChip.classList.remove('hidden');
+      }
+      renderLobbyStats();
+      Audio.levelUp();
+    } catch (err) {
+      el.btnSubmitScore.disabled = false;
+      el.btnSubmitScore.textContent = 'Retry Save';
+      el.saveFeedback.textContent = `Could not save: ${err.message}`;
+      el.saveFeedback.classList.remove('hidden');
+    }
+  });
+
+  el.btnShareResult.addEventListener('click', copyShareCard);
+  document.getElementById('btnOpenBoardFromResults').addEventListener('click', () => {
+    openLeaderboard(state.lastResult?.mode || 'daily');
+  });
+  document.getElementById('btnBackLobby').addEventListener('click', () => {
+    Audio.click();
+    showView('lobby');
+  });
+  document.getElementById('btnPlayAgain').addEventListener('click', () => {
+    if (state.lastResult?.mode === 'daily') startDailyWorkout();
+    else if (state.lastResult?.mode) startSoloGame(state.lastResult.mode);
+    else showView('lobby');
+  });
+
+  // Global keyboard shortcuts
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (!el.lbModal.classList.contains('hidden')) closeLeaderboard();
+      else if (!el.profileModal.classList.contains('hidden')) closeProfileModal();
+      else if (state.activeView === 'game' || state.activeView === 'intro') {
+        destroyActiveGame();
+        showView('lobby');
+      }
+    } else if ((e.code === 'Space' || e.key === 'Enter') && state.activeView === 'intro') {
+      if (el.lbModal.classList.contains('hidden') && el.profileModal.classList.contains('hidden')) {
+        e.preventDefault();
+        launchCurrentRound();
+      }
+    }
+  });
+
+  /* ---------- Init ---------- */
+  renderSoundIcon();
+  renderLobbyStats();
+  syncFromBackend();
+})();
+
+</script>
+</body>
+</html>
